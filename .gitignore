@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+.env
+.env.local
+dist/
+.expo/
+ios/Pods/
+ios/build/
+.next/
+npm-debug.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
