@@ -9,11 +9,22 @@ import type { Session } from '@supabase/supabase-js';
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
   const router = useRouter();
   const segments = useSegments();
   const { loadFromSupabase, clearLocalState, loadWeeklyBudget } = useBudgetStore();
 
   useEffect(() => {
+    if (useBudgetStore.persist.hasHydrated()) {
+      setHydrated(true);
+    } else {
+      const unsub = useBudgetStore.persist.onFinishHydration(() => setHydrated(true));
+      return unsub;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     loadWeeklyBudget();
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -28,7 +39,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [hydrated]);
 
   useEffect(() => {
     if (checking) return;
