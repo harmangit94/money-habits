@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { ScrollView, View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, Alert, KeyboardAvoidingView, Platform, ActionSheetIOS, Animated } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, Alert, KeyboardAvoidingView, Platform, ActionSheetIOS } from 'react-native';
 import { useBudgetStore } from '@/lib/store';
 import { formatCurrency, getNextDueDate, getDaysUntilDue, isThisWeekEntry, getCardGradient, formatDate, CATEGORIES, BILL_FREQUENCIES } from '@/lib/utils';
 import { colors, spacing, radius, font } from '@/lib/theme';
@@ -9,7 +9,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Select } from '@/components/Select';
-import { DashboardSkeleton } from '@/components/Skeleton';
 import type { TransactionCategory } from '@/types';
 
 type LinkType = 'none' | 'credit-card' | 'account';
@@ -270,18 +269,11 @@ const budgetStyles = StyleSheet.create({
 });
 
 export default function Dashboard() {
-  const { creditCards, accounts, transactions, bills, incomeEntries, loading } = useBudgetStore();
+  const { creditCards, accounts, transactions, bills, incomeEntries } = useBudgetStore();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const now = new Date();
   const [addingExpense, setAddingExpense] = useState(false);
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (!loading) {
-      Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
-    }
-  }, [loading]);
 
   const totalDebt           = creditCards.reduce((s, c) => s + c.balance, 0);
   const totalAvailable      = creditCards.reduce((s, c) => s + Math.max(0, c.limit - c.balance), 0);
@@ -304,10 +296,8 @@ export default function Dashboard() {
     return 'Good evening 👋';
   };
 
-  if (loading) return <DashboardSkeleton />;
-
   return (
-    <Animated.View style={{ flex: 1, backgroundColor: colors.background, opacity: fadeAnim }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Header */}
         <LinearGradient colors={['#6366f1', '#4f46e5']} style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
@@ -463,7 +453,7 @@ export default function Dashboard() {
         </View>
         <QuickExpenseForm onClose={() => setAddingExpense(false)} />
       </Modal>
-    </Animated.View>
+    </View>
   );
 }
 
